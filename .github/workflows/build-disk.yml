@@ -20,7 +20,10 @@ env:
   IMAGE_NAME: ${{ github.event.repository.name }}
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
   DEFAULT_TAG: "latest"
-  BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder:latest"
+  # Pinned to the build of 2026-11-24: the one of 2026-12-07 carries rpm
+  # 4.19.1.1-30.el10, which refuses to install Fedora 45 packages. Back to :latest once
+  # a newer builder installs them again, see CLAUDE.md.
+  BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder@sha256:a829b782ecee4764edcac472d5672a76f20002143618fcfbd17dc1cc7319e642"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
