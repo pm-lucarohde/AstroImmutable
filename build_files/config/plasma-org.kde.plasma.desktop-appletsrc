@@ -70,7 +70,7 @@ popupHeight=509
 popupWidth=677
 
 [Containments][28][Applets][29][Configuration][General]
-favorites=applications:systemsettings.desktop,applications:com.mitchellh.ghostty.desktop,applications:vesktop.desktop,applications:brave-browser.desktop
+favorites=applications:systemsettings.desktop,applications:com.mitchellh.ghostty.desktop,applications:discord.desktop,applications:brave-browser.desktop
 favoritesPortedToKAstats=true
 icon=start-here
 highlightNewlyInstalledApps=false
@@ -211,7 +211,7 @@ popupHeight=509
 popupWidth=677
 
 [Containments][74][Applets][75][Configuration][General]
-favorites=applications:systemsettings.desktop,applications:com.mitchellh.ghostty.desktop,applications:vesktop.desktop,applications:brave-browser.desktop
+favorites=applications:systemsettings.desktop,applications:com.mitchellh.ghostty.desktop,applications:discord.desktop,applications:brave-browser.desktop
 favoritesPortedToKAstats=true
 icon=start-here
 highlightNewlyInstalledApps=false

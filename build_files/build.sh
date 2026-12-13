@@ -331,32 +331,20 @@ Terminal=false
 EOF
 
 # ---------------------------------------------------------------------------
-# Vesktop (shown as Discord)
+# Discord
 # ---------------------------------------------------------------------------
-# Vesktop is in none of the enabled repos and the COPRs carrying it are private
-# collections, hence the official RPM from vencord.dev. The URL is a stable
-# redirect to the latest release asset, so neither the GitHub API nor a pinned
-# version is needed. Not "dnf5 install <URL>": the address does not end in .rpm
-# and is not recognised as a package, so download first and install locally to
-# let dnf5 resolve the dependencies. The RPM installs into /opt/Vesktop, so the
-# /opt rework from the Containerfile has to have run before.
-VESKTOP_RPM=/tmp/vesktop.rpm
-if curl -fL --retry 3 --retry-delay 30 --speed-limit 10000 --speed-time 30 -o "$VESKTOP_RPM" \
-    "https://vencord.dev/download/vesktop/amd64/rpm"; then
-    _dnf5_install "$VESKTOP_RPM"
-    rm -f "$VESKTOP_RPM"
+# Discord's own RPM (unsigned, hence @commandline), via a stable redirect to the
+# newest build; downloaded first because the address does not end in .rpm. It
+# holds only a launcher in /usr/share/discord and discord.desktop, already named
+# Discord: the app itself is fetched into each user's config directory at first
+# start, so the read-only /usr does not get in the way of its updates.
+DISCORD_RPM=/tmp/discord.rpm
+if curl -fL --retry 3 --retry-delay 30 --speed-limit 10000 --speed-time 30 -o "$DISCORD_RPM" \
+    "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=linux&arch=x64&format=rpm"; then
+    _dnf5_install "$DISCORD_RPM"
+    rm -f "$DISCORD_RPM"
 else
-    echo "WARNING: Vesktop-RPM konnte nicht geladen werden, skipping"
-fi
-
-# Display name Discord, system-wide instead of per user. The file is called
-# vesktop.desktop and carries StartupWMClass=vesktop, matching the reported
-# Wayland app-id — the anchor file the Flatpak needed for this is gone.
-if [ -f /usr/share/applications/vesktop.desktop ]; then
-    sed -i 's/^Name=.*/Name=Discord/' /usr/share/applications/vesktop.desktop
-    sed -i '/^Name\[/d' /usr/share/applications/vesktop.desktop
-else
-    echo "WARNING: vesktop.desktop fehlt, Umbenennung übersprungen"
+    echo "WARNING: Discord-RPM konnte nicht geladen werden, skipping"
 fi
 
 # ---------------------------------------------------------------------------

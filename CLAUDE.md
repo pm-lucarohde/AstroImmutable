@@ -174,7 +174,7 @@ wrapped in `set +e`.
   An unsigned local RPM and a URL RPM whose key is not in the rpmdb both install with exit 0 and only
   `Warning: skipped OpenPGP checks for N packages from repository: @commandline` — measured 2026-11-04 with a
   deliberately `rpmsign --delsign`ed package. That is what keeps the akmod RPMs, the RPM Fusion release packages,
-  Vesktop and the Apple emoji font installable. `rpm -i` on the same file *does* fail, so do not switch to it.
+  Discord and the Apple emoji font installable. `rpm -i` on the same file *does* fail, so do not switch to it.
 - **The NVIDIA VA-API driver is called `libva-nvidia-driver` in Fedora**, not `nvidia-vaapi-driver` as upstream names
   it, so searching for the upstream name looks like "not packaged". Plain `fedora` repo, no env vars, no extra kargs;
   without it there is no hardware video decoding at all.

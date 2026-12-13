@@ -285,9 +285,8 @@ _flatpak_install \
 # ---------------------------------------------------------------------------
 # App display names: ZapZap -> WhatsApp
 # ---------------------------------------------------------------------------
-# Vesktop is missing here on purpose: it comes as an RPM and is already renamed
-# in build.sh, and the former anchor file for the icon mapping is gone because
-# vesktop.desktop matches the Wayland app-id directly.
+# Discord is missing here on purpose: it comes as an RPM whose discord.desktop
+# is already named Discord.
 
 FP_EXPORTS="$HOME/.local/share/flatpak/exports/share/applications"
 mkdir -p ~/.local/share/applications
@@ -376,7 +375,7 @@ if [ -n "$QDBUS" ]; then
     for app in \
         applications:systemsettings.desktop \
         applications:com.mitchellh.ghostty.desktop \
-        applications:vesktop.desktop \
+        applications:discord.desktop \
         applications:brave-browser.desktop; do
         "$QDBUS" org.kde.ActivityManager /ActivityManager/Resources/Linking \
             org.kde.ActivityManager.ResourcesLinking.LinkResourceToActivity \
