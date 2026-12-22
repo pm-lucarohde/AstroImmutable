@@ -77,17 +77,17 @@ wrapped in `set +e`.
   Twitch's own verdict is in the master playlist's `com.amazon.ivs.unavailable-media` session data (base64 JSON with
   `FILTER_REASONS`/`AUTHORIZATION_REASONS`); the player fetches it from a worker, invisible to the page's Network
   panel and `performance` entries.
-- **`nvidia-vaapi-driver` 0.0.18 aborts Chromium's GPU process on video surfaces of ≤ 171 rows.** Luma and chroma get
-  different DRM modifiers there, and Chromium's `CHECK_EQ` — *"The modifier should not change for different planes."* —
-  turns that into SIGTRAP / `exit_code=133`; the player then shows "Error #3000". Twitch's hover previews (284×160),
-  ads and thumbnails hit it, so it fires on any page, not only on a stream. Measured 2026-10-07: of 18 crash dumps 17
-  were the GPU process, every one carrying `last-video-decoder = name=VaapiVideoDecoder:…` with a byte-identical stack
-  and no Xid in the kernel log, and none of them predates the `VaapiOnNvidiaGPUs` flag — the one older dump is the
-  browser process and has no decoder key at all. Codec and resolution vary (h264, av1, 1080p), the VA-API decoder does
-  not. Cure: `NVD_SINGLE_BUFFER=1` on the Brave desktop file *only* — set globally it corrupts chroma in per-plane
-  importers such as `mpv --hwdec=vaapi`. The variable is absent from the project's README but present in
-  `/usr/lib64/dri/nvidia_drv_video.so`. The EGL backend is no alternative, it is broken on driver 525 and later.
-  Upstream had a fix on master 2026-07-06…11, reverted before the 0.0.18 tag, and Fedora ships 0.0.18.
+- **`nvidia-vaapi-driver` 0.0.18 aborted Chromium's GPU process on video surfaces of ≤ 171 rows; 0.0.19 fixes it.**
+  Luma and chroma got different DRM modifiers there, and Chromium's `CHECK_EQ` — *"The modifier should not change for
+  different planes."* — turned that into SIGTRAP / `exit_code=133`; Twitch then showed "Error #3000", on any page,
+  because hover previews (284×160), ads and thumbnails are that small. Fixed upstream by PR #481 (issue #474, released
+  2026-12-10), so the workaround `NVD_SINGLE_BUFFER=1` left the Brave desktop file. Measured 2026-12-23 with a
+  284×160 HEVC file in real Brave windows: 0.0.18 without the variable dies with 133, 0.0.18 with it and 0.0.19 without
+  it both play with 0 dropped frames. Should it return, set the variable on the Brave desktop file *only* — globally it
+  corrupts chroma in per-plane importers such as `mpv --hwdec=vaapi`. To repeat the test without windows popping up,
+  run Brave with `--ozone-platform=wayland` inside `kwin_wayland --virtual` and use HEVC, which has no software
+  fallback; `LIBVA_DRIVERS_PATH` selects an unpacked older driver. `--headless=new` is useless here: at 720p its GPU
+  process dies with `exit_code=8704` on either driver, with or without the variable.
 - **`brave://welcome` is gated on the `First Run` sentinel**, not on `brave.has_seen_brave_welcome_page`. The headless
   run that seeds the profile never writes that empty file (with *or* without `--no-first-run`), so the first GUI start
   still shows the onboarding even with the pref `true`. `firstlogin-setup.sh` creates it itself.

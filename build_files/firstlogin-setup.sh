@@ -397,9 +397,7 @@ fi
 #
 # VaapiOnNvidiaGPUs unlocks hardware video decoding, which Chromium blocks on
 # NVIDIA by default; without it there is no HEVC, and Twitch serves 1440p as HEVC
-# only. NVD_SINGLE_BUFFER works around a crash in nvidia-vaapi-driver 0.0.18 on
-# surfaces up to 171 rows — set it for Brave only, never globally, or players
-# importing the planes separately (mpv --hwdec=vaapi) get colour corruption.
+# only.
 
 BRAVE_DESKTOP="/usr/share/applications/brave-browser.desktop"
 BRAVE_LOCAL="$HOME/.local/share/applications/brave-browser.desktop"
@@ -408,7 +406,7 @@ if [ -f "$BRAVE_DESKTOP" ]; then
     cp "$BRAVE_DESKTOP" "$BRAVE_LOCAL"
 
     # Hits all three Exec lines (main, new window and incognito).
-    sed -i 's|^Exec=/usr/bin/brave-browser-stable|Exec=env GTK_THEME=Breeze-Dark NVD_SINGLE_BUFFER=1 /usr/bin/brave-browser-stable --force-dark-mode --enable-features=VaapiOnNvidiaGPUs|' \
+    sed -i 's|^Exec=/usr/bin/brave-browser-stable|Exec=env GTK_THEME=Breeze-Dark /usr/bin/brave-browser-stable --force-dark-mode --enable-features=VaapiOnNvidiaGPUs|' \
         "$BRAVE_LOCAL"
     update-desktop-database ~/.local/share/applications 2>/dev/null || true
 else
