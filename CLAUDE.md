@@ -163,13 +163,14 @@ wrapped in `set +e`.
   `fedora.repo` plus `fedora-updates.repo` copied in it resolves 241 packages. Hence
   `### REPO FILES FOR THE ISO BUILD`. image-builder's main branch takes the ISO repos from its own built-in
   definitions, so the copies can go once that lands in the `:latest` builder image.
-- **bootc-image-builder's `rpm` 4.19.1.1-30.el10 cannot install Fedora 45 packages**, so `build-disk.yml` pins
-  the builder by digest. The `:latest` of 2026-12-07 (four CVE fixes, RHEL-288159 et al.) fails the ISO's first
-  `org.osbuild.rpm` stage with `error reading from file sha256:<checksum>` — the checksum only names whichever
-  package comes first. Measured 2026-12-09 inside that builder: `rpm --test --install` refuses every fc45 package
-  tried, `less` as well as `adwaita-mono-fonts`, while `rpm -K` reports all their digests OK and an el10 `less`
-  installs; the builder of 2026-11-24 (`rpm` -29) installs the same files with exit 0. Before unpinning, repeat
-  that test with the new builder's `rpm`.
+- **The ISO build depends on the `rpm` inside bootc-image-builder, and `:latest` can break it overnight.** The builder
+  of 2026-12-07 shipped `rpm` 4.19.1.1-30.el10, which refused Fedora 45 packages: the first `org.osbuild.rpm` stage
+  died with `error reading from file sha256:<checksum>`, where the checksum only names whichever package comes first.
+  Measured 2026-12-09 inside that builder: `rpm --root <dir> --nosignature --nodeps --test --install` failed on both
+  fc45 packages tried (`less`, `adwaita-mono-fonts`), while `rpm -K` reported their digests OK and an el10 `less`
+  installed. -29 (builder of 2026-11-24) and -31 (2026-12-21, measured 2026-12-23) take the same files with exit 0.
+  `build-disk.yml` was pinned by digest in between and is back on `:latest`; if it recurs, run that test and pin
+  `BIB_IMAGE` to the last good digest from quay.io's tag history.
 - **Fedora 45 enforces package signatures (`%_pkgverify_level all`), but `dnf5` still exempts `@commandline`.**
   An unsigned local RPM and a URL RPM whose key is not in the rpmdb both install with exit 0 and only
   `Warning: skipped OpenPGP checks for N packages from repository: @commandline` — measured 2026-11-04 with a
