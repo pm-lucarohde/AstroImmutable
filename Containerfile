@@ -38,11 +38,13 @@ RUN dnf5 copr enable -y copr.fedorainfracloud.org/bieszczaders/kernel-cachyos \
 RUN dnf5 install -y --setopt=tsflags=noscripts kernel-cachyos-devel-matched gcc make \
     akmod-nvidia akmod-xone akmod-VirtualBox
 
-# Without --kmod, akmods builds every installed akmod: NVIDIA, xone, VirtualBox.
+# Without --kmod, akmods builds every installed akmod: NVIDIA, VirtualBox, xone
+# and the xpadneo and xpad-noone that akmod-xone pulls in.
 RUN akmods --kernels $(rpm -q kernel-cachyos-core --qf '%{version}-%{release}.%{arch}\n') --force
 
 # ls fails on an empty glob — fail here instead of at the COPY in the target.
 RUN ls /var/cache/akmods/nvidia/*.rpm /var/cache/akmods/xone/*.rpm \
+    /var/cache/akmods/xpadneo/*.rpm /var/cache/akmods/xpad-noone/*.rpm \
     /var/cache/akmods/VirtualBox/*.rpm
 
 # ---- Builder stage: build Ghostty from the tip branch ----
@@ -190,9 +192,10 @@ RUN --mount=type=cache,dst=/var/cache \
 
 # xone (Xbox controller) the same way. It used to be installed with
 # "rpm -ivh --nodeps --noscripts", which skips the akmods run: no kernel module
-# was ever built and the driver was dead. Dongle firmware and
-# /usr/lib/modprobe.d/xone.conf come with xone-kmod-common.
-COPY --from=builder /var/cache/akmods/xone/*.rpm /tmp/akmods-xone/
+# was ever built and the driver was dead. All three kmods in one transaction:
+# xpad-kmod-common requires each, and a missing one comes in as an akmod.
+COPY --from=builder /var/cache/akmods/xone/*.rpm /var/cache/akmods/xpadneo/*.rpm \
+    /var/cache/akmods/xpad-noone/*.rpm /tmp/akmods-xone/
 RUN --mount=type=cache,dst=/var/cache \
     dnf5 install -y /tmp/akmods-xone/*.rpm && rm -rf /tmp/akmods-xone
 

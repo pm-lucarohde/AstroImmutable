@@ -10,7 +10,7 @@ Signed with cosign (`cosign.pub`); the key lives in the `SIGNING_SECRET` secret.
 
 | Path | Role |
 | --- | --- |
-| `Containerfile` | Three stages: `builder` compiles the NVIDIA, xone and VirtualBox akmods against the CachyOS kernel, `ghostty-builder` builds Ghostty from tip, then the target image installs the results and runs `build.sh`. |
+| `Containerfile` | Three stages: `builder` compiles the NVIDIA, Xbox controller and VirtualBox akmods against the CachyOS kernel, `ghostty-builder` builds Ghostty from tip, then the target image installs the results and runs `build.sh`. |
 | `build_files/build.sh` | Build time, as root: repos, package add/remove, themes, systemd units, kargs, Brave policies, sysctl/zram, PipeWire, EasyEffects. |
 | `build_files/firstlogin-setup.sh` | Once per user at first graphical login: KDE config, Flatpaks, locale, Brave profile, distrobox, SDKMAN. |
 | `build_files/config/` | KDE dotfiles baked into `/usr/share/astroimmutable/config`, copied to `~/.config` at first login. |
@@ -110,6 +110,12 @@ wrapped in `set +e`.
   akmod, so a new driver just needs its `akmod-*` package on that one install line. `rpm -ivh --nodeps --noscripts` is
   **not** a workaround: skipping the scriptlets skips the akmods run, so no module is produced and the driver silently
   does nothing. Check with `ls /usr/lib/modules/$(uname -r)/extra/`.
+- **xone, xpadneo and xpad-noone only install together.** Since xone 0.6.0 (2026-12-23) negativo17's
+  `xpad-kmod-common` requires all three kmods at a fixed version, and `akmod-xone` pulls in the other two akmods, so the
+  builder makes three kmods. Copy only xone's and dnf fetches the missing ones as akmods, whose `%post` fails in the
+  target stage with *Not to be used as root* — run of 2026-12-25. Installed together, no akmod comes in (measured the
+  same day against 7.4.0-3). Before that, xone 0.5.8 did not compile on kernel 7.4 at all (`snd_card_free_on_error`):
+  a new kernel series can stop the build until every akmod has caught up.
 - **The kernel is swapped for `kernel-cachyos`** (COPR `bieszczaders/kernel-cachyos`, needs x86-64-v3), in the
   target stage *before* the akmod RPMs are installed — those require `kernel-uname-r = <cachy-kver>`. Install first,
   remove second: `virtualbox-guest-additions` has a `Requires: kernel` that only `kernel-cachyos-core` keeps
